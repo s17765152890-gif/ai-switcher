@@ -60,3 +60,7 @@ powershell -NoProfile -File tests/Integration.ps1 -CoreOnly -UpdatePreview
 
 
 预设程序不会绑定原作者电脑的安装目录。如果某个 AI 应用未自动匹配，请在槽位管理中选择该程序或已打开的窗口。未配置自定义图标时使用内建字标。
+
+## 许可证
+
+本项目源码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。商用需另行获得权利人的授权；第三方组件和素材仍按各自的许可条款使用。
