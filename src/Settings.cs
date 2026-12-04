@@ -34,13 +34,17 @@ internal sealed class Settings
     public List<string>? BroadcastSlots { get; set; }
     public List<AppProfile> Apps { get; set; } = Defaults();
 
+    // 本机适配：默认槽位换成本机已安装的 AI（Windows 桌面 + 竖屏在左的双屏布局）。
+    // 匹配只依赖进程名；Executable 仅用于未打开时的启动，AppUserModelId 留空时按进程名匹配，
+    // 避免 MSIX/Electron 应用的 AUMID 随版本变化导致识别失败。
     public static List<AppProfile> Defaults() =>
     [
         new() { Id = "antigravity", Name = "Antigravity", ProcessName = "Antigravity", Executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "antigravity", "Antigravity.exe"), AppUserModelId = "electron.app.Antigravity" },
-        new() { Id = "codex", Name = "ChatGPT", ProcessName = "ChatGPT", AppUserModelId = "OpenAI.Codex_2p2nqsd0c76g0!App" },
-        new() { Id = "muse", Name = "Muse", ProcessName = "msedge", Executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Muse.lnk"), AppUserModelId = MuseAppId },
-        new() { Id = "claude", Name = "Claude", ProcessName = "claude", AppUserModelId = "electron.app.Claude" },
-        new() { Id = "deepseek", Name = "DeepSeek", ProcessName = "DeepSeek Harness", AppUserModelId = "com.deepseek.dsh" }
+        new() { Id = "codex", Name = "ChatGPT", ProcessName = "ChatGPT", Executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps", "OpenAI.Codex_26.1123.13983.0_x64__2p2nqsd0c76g0", "app", "ChatGPT.exe"), AppUserModelId = "OpenAI.Codex_2p2nqsd0c76g0!App" },
+        new() { Id = "claude", Name = "Claude", ProcessName = "claude", AppUserModelId = "" },
+        new() { Id = "deepseek", Name = "DeepSeek", ProcessName = "DeepSeek Harness", Executable = @"F:\DeepSeek Harness\DeepSeek Harness.exe", AppUserModelId = "" },
+        new() { Id = "workbuddy", Name = "WorkBuddy", ProcessName = "WorkBuddyAI", Executable = @"F:\WorkBuddyAI\WorkBuddyAI.exe", AppUserModelId = "" },
+        new() { Id = "qoder", Name = "Qoder", ProcessName = "Qoder", Executable = @"F:\Qoder\Qoder.exe", AppUserModelId = "" }
     ];
 
     public void Validate()

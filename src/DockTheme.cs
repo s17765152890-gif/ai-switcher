@@ -41,6 +41,8 @@ internal static class DockTheme
         "muse" => Color.FromArgb(34, 123, 202),
         "claude" => Color.FromArgb(207, 114, 81),
         "deepseek" => Color.FromArgb(78, 100, 230),
+        "workbuddy" => Color.FromArgb(20, 150, 120),
+        "qoder" => Color.FromArgb(52, 120, 210),
         _ => Blue
     };
 

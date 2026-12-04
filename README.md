@@ -1,6 +1,8 @@
 # AI 切换台 2.0
 
-适用于左横屏工作、右竖屏使用 AI 的 Windows 桌面。先按下文从源码构建，再双击 `release/AI切换台.exe` 启动，需要 .NET 9 Windows Desktop Runtime x64。首次启动默认选择最靠右的副屏竖屏，在 Windows 任务栏上方通过 AppBar 预留空间，AI 单窗放在剩余工作区的下半区。
+> 本仓库是 [star10152/ai-switcher](https://github.com/star10152/ai-switcher) 的个人适配 fork，改动见 [本机适配说明.md](本机适配说明.md)：默认槽位、图标自动提取、首次运行锁定屏幕、被占用的组合键自动加 Shift。
+
+适用于「一块横屏工作 + 一块竖屏放 AI」的 Windows 桌面，竖屏在左或在右都可以。先按下文从源码构建，再双击 `release/AI切换台.exe` 启动，需要 .NET 9 Windows Desktop Runtime x64。首次启动自动挑选副屏竖屏（不区分左右），把选中的屏写入配置并在 Windows 任务栏上方通过 AppBar 预留空间，AI 单窗放在剩余工作区的下半区。
 
 ![AI 切换台 2.0 与五个示例槽位](docs/toolbar-preview.png)
 
@@ -28,20 +30,20 @@
 
 ## 槽位和快捷键
 
-在设置 `•••` 或托盘菜单打开「管理 AI 槽位…」，可添加、编辑、删除、排序或恢复默认五个槽位。从已打开窗口添加会填入进程名、路径、AUMID，并尝试提取图标。保存即生效。右键 AI 卡片仍可单独绑定窗口或修改启动入口。
+在设置 `•••` 或托盘菜单打开「管理 AI 槽位…」，可添加、编辑、删除、排序或恢复默认槽位。从已打开窗口添加会填入进程名、路径、AUMID，并尝试提取图标。保存即生效。右键 AI 卡片仍可单独绑定窗口或修改启动入口。
 
-默认顺序为 Antigravity、ChatGPT、Muse、Claude、DeepSeek。旧配置中原名为 Codex 的默认槽位会改为 ChatGPT，自定义名称会保留。旧版四槽位配置会迁移一次并保留屏幕、窗口高度和组合键偏好。2.0 可保存 1～9 个自定义槽位。配置、日志和自定义 PNG 图标存放在 `%LOCALAPPDATA%\AISwitcher\`，配置及日志使用 UTF-8。
+默认顺序为本机已安装的六个 AI：Antigravity、ChatGPT（ChatGPT/Codex 桌面版）、Claude、DeepSeek（DeepSeek Harness）、WorkBuddy、Qoder。首次启动时若某槽位已有窗口或已知安装路径，会从窗口或可执行文件提取真实图标并缓存到配置目录，没装的应用才退回字母字标。旧配置中原名为 Codex 的默认槽位会改为 ChatGPT，自定义名称会保留。旧版四槽位配置会迁移一次并保留屏幕、窗口高度和组合键偏好。2.0 可保存 1～9 个自定义槽位。配置、日志和自定义 PNG 图标存放在 `%LOCALAPPDATA%\AISwitcher\`，配置及日志使用 UTF-8。
 
 | 默认快捷键 | 功能 |
 | --- | --- |
-| Ctrl + Alt + 1～5 | 切换到对应槽位 |
-| Ctrl + Alt + 6 | 返回工作 |
-| Ctrl + Alt + 7 | 上一个 AI |
-| Ctrl + Alt + 8 | 放大／还原 |
-| Ctrl + Alt + 9 | 归位 |
+| Ctrl + Alt + 1～6 | 切换到对应槽位 |
+| Ctrl + Alt + 7 | 返回工作 |
+| Ctrl + Alt + 8 | 上一个 AI |
+| Ctrl + Alt + 9 | 放大／还原 |
+| Ctrl + Alt + R | 归位（本机被其他软件占用时自动改为 Ctrl + Alt + Shift + R） |
 | Ctrl + Alt + H | 藏起／恢复全部 AI |
 
-调整槽位数量后，数字从 1 起连续绑定槽位，动作依次使用剩余数字。没有对应数字的动作使用 W（返回工作）、P（上一个 AI）、E（放大／还原）、R（归位）。可改用 Ctrl + Alt + Shift。启用宏键兼容时，F13～F21 仍对应数字 1～9。
+调整槽位数量后，数字从 1 起连续绑定槽位，动作依次使用剩余数字。没有对应数字的动作使用 W（返回工作）、P（上一个 AI）、E（放大／还原）、R（归位）。可改用 Ctrl + Alt + Shift。单个组合键被其他软件占用时，只有该动作会自动补上 Shift 并照常显示在提示里，其余按键保持原样。启用宏键兼容时，F13～F21 仍对应数字 1～9。
 
 ## 构建与验证
 
@@ -59,7 +61,7 @@ powershell -NoProfile -File tests/Integration.ps1 -CoreOnly -UpdatePreview
 离线构建可为测试脚本加 `-Offline`，跳过 NuGet 联网审计。测试输出位于 `tests/output/`。
 
 
-预设程序不会绑定原作者电脑的安装目录。如果某个 AI 应用未自动匹配，请在槽位管理中选择该程序或已打开的窗口。未配置自定义图标时使用内建字标。
+本 fork 的默认槽位绑定的是适配机器的安装位置（`%LOCALAPPDATA%\Programs\antigravity`、`F:\DeepSeek Harness`、`F:\WorkBuddyAI`、`F:\Qoder` 等）。如果某个 AI 应用装到了别处或没有自动匹配，请在槽位管理中选择该程序或已打开的窗口，图标会随之更新。
 
 ## 许可证
 

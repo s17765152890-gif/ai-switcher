@@ -66,6 +66,22 @@ internal static class ProductIcons
         icon.Save(path, ImageFormat.Png);
     }
 
+    /// <summary>首次见到某个槽位时，从窗口（优先）或可执行文件提取真实图标并缓存到配置目录。</summary>
+    public static void Ensure(AppProfile app, WindowInfo? window, string directory)
+    {
+        string path = IconPath(directory, app.Id);
+        if (File.Exists(path)) return;
+        var bitmap = (window != null ? FromWindow(window) : null) ?? FromExecutable(app);
+        if (bitmap == null) return;
+        using (bitmap) Save(directory, app.Id, bitmap);
+    }
+
+    private static Bitmap? FromExecutable(AppProfile app) => TryLoad(() =>
+    {
+        using var icon = Icon.ExtractAssociatedIcon(app.Executable);
+        return icon?.ToBitmap();
+    }, app.Executable.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(app.Executable));
+
     private static string IconPath(string directory, string id) => Path.Combine(directory, "icons", id + ".png");
 
     private static Bitmap Monogram(AppProfile app)

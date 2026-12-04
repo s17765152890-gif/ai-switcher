@@ -23,6 +23,7 @@ internal sealed class DockForm : Form
     private readonly System.Windows.Forms.Timer _poll = new() { Interval = 850 }, _positionTimer = new() { Interval = 220 };
     private readonly Dictionary<string, WindowInfo> _bindings = new();
     private readonly Dictionary<int, int> _hotkeys = new();
+    private readonly Dictionary<int, bool> _hotkeyShift = new();
     private readonly List<string> _hotkeyFailures = new();
     private List<WindowInfo> _windows = new();
     private MonitorInfo? _monitor;
@@ -59,6 +60,10 @@ internal sealed class DockForm : Form
         _appbar = new AppBar(this);
 
         Controls.Add(_surface);
+        // 本机适配：槽位卡片优先使用从已打开窗口/安装目录提取的真实图标，避免默认回退成字母字标。
+        var initialWindows = WindowCatalog.Enumerate();
+        foreach (var app in _settings.Apps)
+            ProductIcons.Ensure(app, AppResolver.Resolve(app, initialWindows), _store.DirectoryPath);
         _surface.SetSlots(_settings.Apps, _store.DirectoryPath);
         ConnectSlots();
         foreach (var pair in _surface.ToolButtons)
@@ -88,6 +93,12 @@ internal sealed class DockForm : Form
         };
 
         _monitor = SelectMonitor();
+        // 本机适配：首次启动即写下选中的屏幕，避免显示器位置调整后切换条漂到别的屏。
+        if (string.IsNullOrEmpty(_settings.MonitorDevice))
+        {
+            _settings.MonitorDevice = _monitor.Device;
+            _store.Save(_settings);
+        }
         Location = new Point(_monitor.WorkArea.Left, _monitor.WorkArea.Bottom - BarHeight(_monitor));
 
         _poll.Tick += (_, _) => RefreshStatus();
@@ -221,11 +232,19 @@ internal sealed class DockForm : Form
         foreach (var id in _hotkeys.Keys) Native.UnregisterHotKey(Handle, id);
         _hotkeys.Clear();
         _hotkeyFailures.Clear();
-        uint mods = Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT | (_settings.UseShiftModifier ? Native.MOD_SHIFT : 0);
+        _hotkeyShift.Clear();
+        uint baseMods = Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT;
+        uint mods = baseMods | (_settings.UseShiftModifier ? Native.MOD_SHIFT : 0);
         foreach (var shortcut in DockShortcut.ForSlots(AppButtons.Length))
         {
             int id = (int)shortcut.Key;
             if (Native.RegisterHotKey(Handle, id, mods, (uint)shortcut.Key)) _hotkeys[id] = shortcut.Command;
+            // 本机适配：单个组合键被其他软件占用时（如 Ctrl+Alt+R），只为这一个动作改用 Ctrl+Alt+Shift+该键。
+            else if (!_settings.UseShiftModifier && Native.RegisterHotKey(Handle, id, mods | Native.MOD_SHIFT, (uint)shortcut.Key))
+            {
+                _hotkeys[id] = shortcut.Command;
+                _hotkeyShift[id] = true;
+            }
             else _hotkeyFailures.Add(shortcut.Hint(_settings.UseShiftModifier));
             if (_settings.EnableMacroKeys && shortcut.MacroIndex is int position)
             {
@@ -240,7 +259,9 @@ internal sealed class DockForm : Form
     private string ShortcutHint(int command)
     {
         var shortcut = DockShortcut.ForSlots(AppButtons.Length).FirstOrDefault(key => key.Command == command);
-        return shortcut.Key == Keys.None ? "" : shortcut.Hint(_settings.UseShiftModifier)
+        if (shortcut.Key == Keys.None) return "";
+        bool shift = _hotkeyShift.TryGetValue((int)shortcut.Key, out bool extra) ? extra : _settings.UseShiftModifier;
+        return shortcut.Hint(shift)
             + (_settings.EnableMacroKeys && shortcut.MacroIndex is int macro ? $" / F{macro + 13}" : "");
     }
 
