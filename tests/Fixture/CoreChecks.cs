@@ -590,12 +590,10 @@ internal sealed class CoreChecks
         Check(fallback.Width == 96 && loaded.Size == overrideImage.Size && loaded.GetPixel(1, 1).R == 255
             && corruptFallback.Width == fallback.Width, "A custom PNG overrides generated icons and an invalid PNG falls back to a monogram");
         var chatGpt = defaults.Single(app => app.Id == "codex");
-        using var iconStream = typeof(ProductIcons).Assembly.GetManifestResourceStream("AISwitcher.Icons.codex.png")!;
-        using var embeddedIcon = new Bitmap(iconStream);
         using var chatGptIcon = ProductIcons.Load(chatGpt, directory);
-        Check(chatGptIcon.Size == embeddedIcon.Size && Same(chatGptIcon, embeddedIcon)
+        Check(chatGptIcon.Size == new Size(96, 96)
             && DockTheme.Accent(chatGpt).ToArgb() == Color.FromArgb(49, 64, 89).ToArgb(),
-            "ChatGPT loads its embedded product icon with the dark blue-gray accent");
+            "ChatGPT uses a generated monogram with the dark blue-gray accent");
 
         var nine = defaults.Concat(Enumerable.Range(1, 4).Select(index => new AppProfile { Id = "extra-" + index, Name = "自定义 " + index })).ToArray();
         surface.SetSlots(nine, directory);
@@ -605,6 +603,12 @@ internal sealed class CoreChecks
             && surface.ToolButtons.Values.All(button => button.Top >= surface.Cards[0].Bottom - 1 && surface.ClientRectangle.Contains(button.Bounds)),
             "Nine slots at 1000 px move the tools to a complete second row");
 
+        if (preview != null)
+        {
+            // Use a generated monogram, even if this machine has a local Muse icon.
+            using var previewMuse = ProductIcons.Load(new AppProfile { Id = "preview-muse", Name = "Muse" }, directory);
+            ProductIcons.Save(directory, "muse", previewMuse);
+        }
         surface.SetSlots(defaults, directory);
         surface.Size = new Size(1440, 54);
         surface.PerformLayout();

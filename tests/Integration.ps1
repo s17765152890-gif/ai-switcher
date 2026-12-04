@@ -136,7 +136,7 @@ try {
     $aiCoreResultPath = Join-Path $aiOutput 'core.json'
     $aiCoreData = Join-Path $aiOutput 'core-data'
     $aiCoreArgs = @('core', ('"' + $aiCoreResultPath + '"'), ('"' + $aiCoreData + '"'))
-    if ($UpdatePreview) { $aiCoreArgs += ('"' + (Join-Path $aiRoot 'release\toolbar-preview.png') + '"') }
+    if ($UpdatePreview) { $aiCoreArgs += ('"' + (Join-Path $aiRoot 'docs\toolbar-preview.png') + '"') }
     $aiCoreCheck = Start-Process -FilePath $aiFixture -ArgumentList $aiCoreArgs -WindowStyle Hidden -Wait -PassThru
     if (-not (Test-Path -LiteralPath $aiCoreResultPath)) { throw "Core fixture did not produce results (exit code $($aiCoreCheck.ExitCode))." }
     foreach ($aiResult in (Get-Content -LiteralPath $aiCoreResultPath -Raw -Encoding UTF8 | ConvertFrom-Json)) {

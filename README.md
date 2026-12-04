@@ -2,7 +2,7 @@
 
 适用于左横屏工作、右竖屏使用 AI 的 Windows 桌面。先按下文从源码构建，再双击 `release/AI切换台.exe` 启动，需要 .NET 9 Windows Desktop Runtime x64。首次启动默认选择最靠右的副屏竖屏，在 Windows 任务栏上方通过 AppBar 预留空间，AI 单窗放在剩余工作区的下半区。
 
-![AI 切换台 2.0 与五个示例槽位](release/toolbar-preview.png)
+![AI 切换台 2.0 与五个示例槽位](docs/toolbar-preview.png)
 
 1440 逻辑像素预览从左到右展示淡蓝工作中、红色失败、暖黄待确认、绿色已完成和无光晕空闲卡片。默认五槽位在 1000 逻辑像素仍排成一行。槽位较多或可用宽度更窄时，工具按钮移到第二行。
 
