@@ -978,7 +978,7 @@ internal sealed class DockForm : Form
                 PendingCount = _surface.ToolButtons[DockAction.Pending].Pending.Count,
                 ReturnHandle = _returnWindow?.Handle.ToInt64() ?? 0,
                 LastMessage = _lastMessage, HotkeyFailures = _hotkeyFailures,
-                Theme = "light", AnimationTicks = _animationTicks,
+                Theme = DockTheme.Dark ? "dark" : "light", AnimationTicks = _animationTicks,
                 Windows = _settings.Apps.Select(app =>
                 {
                     var window = Resolve(app);

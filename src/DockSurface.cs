@@ -39,11 +39,11 @@ internal sealed class DockSurface : Panel
         foreach (var button in Cards) button.Dispose();
         Cards = apps.Select((app, index) =>
         {
-            var icon = ProductIcons.Load(app, directory);
+            var icon = ProductIcons.Load(app, directory, out bool generated);
             return new DockButton
             {
                 Text = app.Name, AccessibleName = app.Name, Hint = (index + 1).ToString(), Accent = DockTheme.Accent(app),
-                ProductIcon = icon, IconIsDark = ProductIcons.IsDarkGlyph(icon), AllowDrop = true
+                ProductIcon = icon, IconIsDark = !generated && ProductIcons.IsDarkGlyph(icon), AllowDrop = true
             };
         }).ToArray();
         Controls.AddRange(Cards);

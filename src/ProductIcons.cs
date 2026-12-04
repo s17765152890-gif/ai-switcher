@@ -15,8 +15,12 @@ internal static class ProductIcons
     /// <summary>整块底色的应用磁贴（如 Claude、Antigravity）缩得更小，避免看着比别家重。</summary>
     private const float TileFill = 0.78f;
 
-    public static Bitmap Load(AppProfile app, string directory)
+    public static Bitmap Load(AppProfile app, string directory) => Load(app, directory, out _);
+
+    /// <param name="generated">返回的字标是否由程序生成（生成的字标自带底色，深色主题下不该再垫底板）。</param>
+    public static Bitmap Load(AppProfile app, string directory, out bool generated)
     {
+        generated = false;
         string custom = IconPath(directory, app.Id);
         var bitmap = TryLoad(() => new Bitmap(custom), File.Exists(custom));
         if (bitmap != null) return Normalize(bitmap);
@@ -29,7 +33,11 @@ internal static class ProductIcons
         }
 
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"AISwitcher.Icons.{app.Id}.png");
-        if (stream == null) return Monogram(app);
+        if (stream == null)
+        {
+            generated = true;
+            return Monogram(app);
+        }
         using var embedded = new Bitmap(stream);
         return Normalize(new Bitmap(embedded));
     }
